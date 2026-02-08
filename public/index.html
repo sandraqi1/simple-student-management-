@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Manager</title>
+  <style>
+    /* General body styles */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f7f8;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Main container */
+    .container {
+      background-color: #fff;
+      padding: 30px 40px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      width: 400px;
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: #333;
+    }
+
+    /* Form inputs */
+    input[type="text"], input[type="number"] {
+      width: calc(100% - 12px);
+      padding: 8px 5px;
+      margin: 5px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      margin: 5px 0;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: #218838;
+    }
+
+    /* Student list */
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 10px;
+    }
+
+    li {
+      background-color: #f9f9f9;
+      margin-bottom: 8px;
+      padding: 10px;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    li button {
+      background-color: #dc3545;
+      padding: 5px 10px;
+    }
+
+    li button:hover {
+      background-color: #c82333;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 0.9em;
+      color: #888;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Student Manager</h1>
+
+    <h2>Add Student</h2>
+    <input type="text" id="name" placeholder="Name">
+    <input type="number" id="age" placeholder="Age">
+    <button onclick="addStudent()">Add</button>
+
+    <h2>Students List</h2>
+    <ul id="studentList"></ul>
+
+    <div class="footer">
+      &copy; 2026 Student Manager
+    </div>
+  </div>
+
+  <script>
+    // Fetch students and display
+    async function loadStudents() {
+      const res = await fetch('/students');
+      const students = await res.json();
+      const list = document.getElementById('studentList');
+      list.innerHTML = '';
+      students.forEach(s => {
+        const li = document.createElement('li');
+        li.textContent = `${s.name} (Age: ${s.age}) `;
+        const delBtn = document.createElement('button');
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = () => deleteStudent(s.id);
+        li.appendChild(delBtn);
+        list.appendChild(li);
+      });
+    }
+
+    // Add student
+    async function addStudent() {
+      const name = document.getElementById('name').value;
+      const age = document.getElementById('age').value;
+      if (!name || !age) return alert('Name and age required');
+
+      const res = await fetch(`/add?name=${name}&age=${age}`);
+      const data = await res.json();
+      alert(data.message);
+      document.getElementById('name').value = '';
+      document.getElementById('age').value = '';
+      loadStudents();
+    }
+
+    // Delete student
+    async function deleteStudent(id) {
+      const res = await fetch(`/delete?id=${id}`);
+      const data = await res.json();
+      alert(data.message);
+      loadStudents();
+    }
+
+    // Load students on page load
+    loadStudents();
+  </script>
+</body>
+</html>
